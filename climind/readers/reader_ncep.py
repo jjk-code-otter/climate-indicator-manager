@@ -27,7 +27,10 @@ def read_monthly_ts(filename: List[Path], metadata: CombinedMetadata) -> ts.Time
     anomalies = []
 
     with open(filename[0], 'r') as f:
-        for i in range(9):
+        headlength = 9
+        if metadata.collection['variable'] == "iod":
+            headlength = 13
+        for i in range(headlength):
             f.readline()
 
         for line in f:

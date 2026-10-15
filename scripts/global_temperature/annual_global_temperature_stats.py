@@ -54,7 +54,7 @@ if __name__ == "__main__":
     ann_archive = archive.select({'variable': 'tas',
                                   'type': 'timeseries',
                                   'time_resolution': 'annual',
-                                  'name': [ "Community", "IGCC"
+                                  'name': [# "Community", "IGCC"
                                       #"Craigmile and Guttorp",
                                       #'ClimTraceGMST' # 'NOAA Interim',
                                       # 'Kadow IPCC',

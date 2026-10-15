@@ -29,8 +29,8 @@
 	  "fetcher": "fetcher_cds"
     },
     {
-      "url": ["https://climate.copernicus.eu/sites/default/files/YYYY-MMMM/C3S_Bulletin_temp_YLYLMLML_Fig1b_timeseries_anomalies_ref1991-2020_global_allmonths_DATA.csv"],
-      "filename": ["C3S_Bulletin_temp_YLYLMLML_Fig1b_timeseries_anomalies_ref1991-2020_global_allmonths_DATA.csv"],
+      "url": ["https://climate.copernicus.eu/sites/default/files/YYYY-MMMM/C3S_Bulletin_temp_YLYLMLML_FigSupp1a_timeseries_era5_monthly_2t_anomaly_ref19912020_global_allmonths_DATA.csv"],
+      "filename": ["C3S_Bulletin_temp_YLYLMLML_FigSupp1a_timeseries_era5_monthly_2t_anomaly_ref19912020_global_allmonths_DATA.csv"],
       "type": "timeseries",
       "long_name": "Global mean temperature",
 	  "time_resolution": "monthly",
@@ -44,8 +44,8 @@
 	  "fetcher": "fetcher_url_with_backsearch"
     },
     {
-      "url": ["https://climate.copernicus.eu/sites/default/files/YYYY-MMMM/C3S_Bulletin_temp_YLYLMLML_Fig1b_timeseries_anomalies_ref1991-2020_global_allmonths_DATA.csv"],
-      "filename": ["C3S_Bulletin_temp_YLYLMLML_Fig1b_timeseries_anomalies_ref1991-2020_global_allmonths_DATA.csv"],
+      "url": ["https://climate.copernicus.eu/sites/default/files/YYYY-MMMM/C3S_Bulletin_temp_YLYLMLML_FigSupp1a_timeseries_era5_monthly_2t_anomaly_ref19912020_global_allmonths_DATA.csv"],
+      "filename": ["C3S_Bulletin_temp_YLYLMLML_FigSupp1a_timeseries_era5_monthly_2t_anomaly_ref19912020_global_allmonths_DATA.csv"],
 	  "type": "timeseries",
       "long_name": "Global mean temperature",
 	  "time_resolution": "annual",
