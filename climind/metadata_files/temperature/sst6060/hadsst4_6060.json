@@ -14,8 +14,8 @@
   "notes": "",
   "datasets": [
     {
-      "url": [],
-      "filename": ["HadSST.4.2_monthly_6060.csv"],
+      "url": ["https://www.metoffice.gov.uk/hadobs/hadsst4/data/data/HadSST.4.2.0.0_monthly_6060.csv"],
+      "filename": ["HadSST.4.2.0.0_monthly_6060.csv"],
 	  "type": "timeseries",
       "long_name": "Global mean sea-surface temperature",
 	  "time_resolution": "monthly",
@@ -26,7 +26,7 @@
 	  "derived": false,
 	  "history": [],
       "reader": "reader_hadsst_ts",
-	  "fetcher": "fetcher_no_url"
+	  "fetcher": "fetcher_standard_url"
     }
   ]
 }

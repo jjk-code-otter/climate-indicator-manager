@@ -246,7 +246,7 @@ def add_data_sets(axis, all_datasets: List[Union[TimeSeriesAnnual, TimeSeriesMon
             else:
                 label = f"{ds.metadata['display_name']}"
 
-        if wmo and (ds.metadata['variable'] in ['tas']):
+        if wmo and (ds.metadata['variable'] in ['tas', 'sst6060', 'lsat']):
             lyear, lmonth = get_last_month(ds.metadata['last_month'])
             label = f"{ds.metadata['display_name']} ({date_range}.{lmonth:02d})"
 
