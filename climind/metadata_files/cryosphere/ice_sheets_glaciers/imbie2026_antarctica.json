@@ -1,0 +1,47 @@
+{
+  "name": "IMBIE 2026 Antarctica",
+  "display_name": "IMBIE 2026",
+  "version": "",
+  "variable": "antarctica",
+  "units": "Gt",
+  "citation": ["Otosaka, I.N., Shepherd, A., Amory, C. et al. Mass balance of the Greenland and Antarctic ice sheets from the 1970s to 2023. Sci Data 13, 1301 (2026). https://doi.org/10.1038/s41597-026-08088-0"],
+  "citation_url": ["https://www.nature.com/articles/s41597-026-08088-0"],
+  "data_citation": ["Otosaka, I., Shepherd, A., Amory, C., Horwath, M., King, M., Nowicki, S., Payne, A., Rignot, E., Sørensen, L., Schlegel, N., Simon, K., Smith, B., Sutterley, T., van den Broeke, M., Velicogna, I., A, G., Agosta, C., Ditmar, P., Döhne, T., … Wouters, B. (2026). Mass balance of the Greenland and Antarctic Ice Sheets from the 1970s to 2023 (Version 1.0) [Data set]. NERC EDS UK Polar Data Centre. https://doi.org/10.5285/128c5e33-5224-4197-82f0-19dcc95b80a0"],
+  "acknowledgement": "",
+  "colour": "#d55e00",
+  "zpos": 10,
+  "origin": "obs",
+  "notes": "",
+  "datasets": [
+     {
+      "url": ["https://ramadda.data.bas.ac.uk/repository/entry/show?entryid=128c5e33-5224-4197-82f0-19dcc95b80a0"],
+      "filename": ["imbie3_antarctica_Gt_partitioned.csv"],
+	  "type": "timeseries",
+      "long_name": "Antarctic ice sheet cumulative mass balance",
+	  "time_resolution": "monthly",
+	  "space_resolution": 999,
+	  "climatology_start": 1961,
+	  "climatology_end": 1990,
+	  "actual": true,
+	  "derived": false,
+	  "history": [],
+      "reader": "reader_imbie_2026_antarctica",
+	  "fetcher": "fetcher_no_url"
+    },
+    {
+      "url": ["https://ramadda.data.bas.ac.uk/repository/entry/show?entryid=128c5e33-5224-4197-82f0-19dcc95b80a0"],
+      "filename": ["imbie3_antarctica_Gt_partitioned.csv"],
+	  "type": "timeseries",
+      "long_name": "Antarctic ice sheet cumulative mass balance",
+	  "time_resolution": "annual",
+	  "space_resolution": 999,
+	  "climatology_start": 1961,
+	  "climatology_end": 1990,
+	  "actual": true,
+	  "derived": false,
+	  "history": [],
+      "reader": "reader_imbie_2026_antarctica",
+	  "fetcher": "fetcher_no_url"
+    }
+  ]
+}

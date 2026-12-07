@@ -1776,6 +1776,10 @@ def daily_sea_ice_plot(out_dir: Path,
 
         plt.gca().set_ylim(-1.0, 1.25)
 
+    sources = [x.metadata['display_name'] for x in all_datasets]
+    sources = ', '.join(sources)
+    plt.gcf().text(.075, .012, f"Source: {sources}", bbox={'facecolor': 'w', 'edgecolor': None}, fontsize=15)
+
     plt.savefig(out_dir / image_filename)
     plt.savefig(out_dir / image_filename.replace('.png', '.svg'))
     plt.close()
@@ -1905,9 +1909,14 @@ def rank_by_dataset(out_dir: Path, all_datasets: List[TimeSeriesMonthly], image_
             ax.text(i + 0.5, j + 0.5, '10', ha='center', va='center', color='#000000', fontsize=24, clip_on=False)
         ax.text(i + 1.2, j + 0.5, 'TOP 10', fontsize=24, color='black', va='center', clip_on=False)
 
-    ax.text(n_time_x - (n_months + 8.5), n_datasets + 0.3, f'GLOBALTEMPERATURE\nRANKINGS {first_year}-2026',
-            color='#000000', fontsize=32,
-            clip_on=False)
+    if ds.metadata['variable'] == 'tas':
+        ax.text(n_time_x - (n_months + 8.5), n_datasets + 0.3, f'GLOBAL TEMPERATURE\nRANKINGS {first_year}-2026',
+                color='#000000', fontsize=32,
+                clip_on=False)
+    elif ds.metadata['variable'] in ['sst', 'sst6060']:
+        ax.text(n_time_x - (n_months + 8.5), n_datasets + 0.3, f'GLOBAL SST\nRANKINGS {first_year}-2026',
+                color='#000000', fontsize=32,
+                clip_on=False)
 
     ax.set_ylim(0, n_datasets)
     ax.set_xlim(n_time_x - n_months, n_time_x)
@@ -2854,7 +2863,7 @@ def rising_tide_multiple_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
     elif all_datasets[0].metadata['variable'] in ["sst"]:
         plt.gca().set_ylim(-0.2, 0.9)
     else:
-        plt.gca().set_ylim(-1.5, 1.4)
+        plt.gca().set_ylim(-1.5, 1.7)
 
     plt.xticks(np.arange(1, 13, 1),
                ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'])
@@ -2954,53 +2963,77 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
             lstyle = 'solid'
             lthk = 1
             zord = 1
-            if all_datasets[0].metadata['variable'] in ["oni", "roni", "nino34"]:
+            if all_datasets[0].metadata['variable'] in ["oni", "roni", "nino34", "nino4", "nino3", "nino12"]:
                 colour = 'lightgrey'
                 lthk = 1
             if year >= 2026:
-                colour = '#204e96' # 'darkred'
+                colour = '#204e96'  # 'darkred'
                 lthk = 6
                 zord = 99
                 plt.text(6.5, accumulator.values[-1], "Observed\n2026", color=colour, fontsize=30, ha='center',
                          va='bottom')
             if year == 1997:
-                colour = '#f5a729' # '#1b9e77'  # greeny
+                colour = '#f5a729'  # '#1b9e77'  # greeny
                 lstyle = 'solid'
                 lthk = 3
                 zord = 99
                 plt.text(24.25, accumulator.values[-1], "1997/98", color=colour, fontsize=30, ha='left', va='center')
             if year == 2015:
-                colour = '#f5a729' # '#d95f02'  # reddy
+                colour = '#f5a729'  # '#d95f02'  # reddy
                 lstyle = 'dashed'
                 lthk = 3
                 zord = 99
                 plt.text(24.25, accumulator.values[-1], "2015/16", color=colour, fontsize=30, ha='left', va='center')
             if year == 1982:
-                colour = '#f5a729' # '#7570b3'  # purpley
+                colour = '#f5a729'  # '#7570b3'  # purpley
                 lstyle = 'dotted'
                 lthk = 3
                 zord = 99
                 plt.text(24.25, accumulator.values[-1], "1982/83", color=colour, fontsize=30, ha='left', va='center')
             if year == 1877:
-                colour = '#f5a729' # '#33a02c'
+                colour = '#f5a729'  # '#33a02c'
                 lthk = 3
                 zord = 99
 
             if n_months != 12:
-                plt.plot(range(1, n_months + 1), accumulator, color=colour, linewidth=lthk, zorder=zord, linestyle=lstyle)
+                plt.plot(range(1, n_months + 1), accumulator, color=colour, linewidth=lthk, zorder=zord,
+                         linestyle=lstyle)
 
-    if all_datasets[0].metadata['variable'] == "nino34":
+    if all_datasets[0].metadata['variable'] in ["nino34", "nino3", "nino4", "nino12"]:
         # Month, Beijing, CMCC, ECMWF, Exeter, Melbourne, Montreal, Offenbach, Pune, Seoul, Tokyo, Toulouse, Washington, MME
-        all_forecasts = np.array(
+
+        onetwo_forecast = np.array(
             [
-                [3.601, 3.431, 3.564, 3.192, 3.840, 3.461, 3.558, 4.023, 3.256, 3.279, 3.540, 2.813, 3.463],
-                [3.905, 3.962, 3.836, 3.365, 4.087, 3.829, 3.807, 4.587, 3.391, 3.635, 3.819, 3.315, 3.795],
-                [3.958, 4.354, 3.961, 3.324, 4.020, 3.911, 4.055, 4.811, 3.365, 3.724, 3.730, 2.943, 3.846],
-                [3.781, 4.495, 3.877, 3.177, 3.582, 3.657, 3.996, 4.429, 3.075, 3.705, 3.351, 2.363, 3.624],
-                [3.711, 4.222, 3.666, 2.708, 3.011, 3.190, 3.834, 3.966, 2.503, 3.533, 2.531, 1.899, 3.231],
-                [3.505, np.nan, np.nan, np.nan, np.nan, 2.592, np.nan, 3.171, 1.958, 3.065, np.nan, 1.371, 2.610]
+                [np.nan, 5.108, 4.923, 4.844, 5.258, 3.777, 2.423, 4.310, 4.844, 4.881, 3.936, 3.518, 4.347],
+                [np.nan, 4.851, 4.652, 4.507, 5.332, 3.557, 2.418, 4.569, 4.419, 4.619, 3.827, 3.287, 4.185],
+                [np.nan, 4.307, 4.175, 3.759, 4.828, 3.143, 2.002, 4.368, 3.569, 4.137, 3.678, 3.099, 3.733],
+                [np.nan, 3.618, 3.578, 2.802, 3.743, 2.412, 1.427, 3.844, 2.883, 3.525, 3.366, 2.493, 3.063],
+                [np.nan, 3.942, 3.579, 2.788, 3.364, 2.075, 1.348, 3.481, 2.922, 3.178, 3.332, 2.114, 2.920],
+                [np.nan, np.nan, np.nan, np.nan, np.nan, 2.304, np.nan, 2.973, 3.853, 3.347, np.nan, 1.852, 2.866]
             ]
         )
+        three_forecast = np.array(
+            [
+                [np.nan, 4.276, 4.398, 4.219, 4.701, 4.246, 3.498, 4.649, 4.162, 4.290, 4.311, 3.359, 4.192],
+                [np.nan, 4.496, 4.565, 4.296, 4.921, 4.327, 3.651, 5.214, 4.240, 4.555, 4.377, 3.482, 4.375],
+                [np.nan, 4.368, 4.459, 3.940, 4.630, 3.986, 3.602, 5.273, 3.828, 4.557, 4.009, 3.247, 4.173],
+                [np.nan, 3.909, 4.089, 3.205, 3.746, 3.415, 3.568, 4.923, 3.148, 4.304, 3.253, 2.859, 3.674],
+                [np.nan, 3.691, 3.710, 2.726, 3.040, 2.943, 3.427, 4.185, 2.625, 3.874, 2.378, 2.160, 3.160],
+                [np.nan, np.nan, np.nan, np.nan, np.nan, 2.586, np.nan, 3.801, 2.278, 3.570, np.nan, 1.506, 2.748]
+            ]
+        )
+
+        four_forecast = np.array(
+            [
+                [np.nan, 2.221, 2.038, 1.568, 1.949, 1.727, 2.001, 1.626, 1.518, 1.728, 1.960, 0.751, 1.735],
+                [np.nan, 2.500, 2.167, 1.600, 1.843, 1.772, 2.018, 1.762, 1.574, 1.848, 1.856, 0.813, 1.795],
+                [np.nan, 2.701, 2.184, 1.587, 1.786, 1.720, 2.045, 1.385, 1.538, 1.826, 1.517, 0.459, 1.704],
+                [np.nan, 2.679, 2.156, 1.534, 1.749, 1.724, 1.881, 1.267, 1.408, 1.754, 1.334, 0.254, 1.613],
+                [np.nan, 2.364, 2.056, 1.259, 1.588, 1.517, 1.671, 1.290, 1.243, 1.580, 1.151, 0.149, 1.443],
+                [np.nan, np.nan, np.nan, np.nan, np.nan, 1.222, np.nan, 1.423, 1.086, 1.387, np.nan, 0.125, 1.048]
+            ]
+        )
+
         january_forecasts = np.array(
             [
                 [0.065, -0.186, -0.066, -0.190, 0.007, -0.217, -0.463, 0.098, -0.002, 0.017, -0.578, -0.139, -0.138],
@@ -3008,8 +3041,19 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                 [0.160, 0.454, 0.620, 0.494, 0.705, 0.093, -0.057, 1.017, 0.615, 0.614, -0.125, 0.359, 0.412],
                 [0.245, 0.743, 0.876, 0.755, 0.834, 0.242, 0.232, 1.177, 0.822, 0.820, 0.099, 0.416, 0.605],
                 [0.256, 1.121, 1.038, 0.959, 0.987, 0.456, 0.476, 1.236, 1.084, 1.056, 0.406, 0.441, 0.793],
-                [0.112,np.nan,np.nan,np.nan,np.nan , 0.659,np.nan, 1.303, 1.354, 1.307,np.nan, 0.644, 0.897]
-        ]
+                [0.112, np.nan, np.nan, np.nan, np.nan, 0.659, np.nan, 1.303, 1.354, 1.307, np.nan, 0.644, 0.897]
+            ]
+        )
+
+        february_forecasts = np.array(
+            [
+                [0.369, -0.102, 0.230, 0.140, 0.540, 0.316, -0.529, 0.624, 0.345, 0.292, -0.095, 0.404, 0.211],
+                [0.467, 0.256, 0.617, 0.506, 0.840, 0.664, -0.355, 1.301, 0.684, 0.642, 0.133, 0.619, 0.531],
+                [0.499, 0.589, 0.937, 0.805, 1.192, 0.912, -0.118, 1.719, 1.036, 0.914, 0.377, 0.720, 0.799],
+                [0.469, 0.931, 1.119, 1.102, 1.425, 1.070, 0.291, 1.790, 1.368, 1.213, 0.711, 0.804, 1.024],
+                [0.419, 1.281, 1.278, 1.410, 1.790, 1.089, 0.543, 1.765, 1.721, 1.592, 0.841, 1.011, 1.228],
+                [0.330, np.nan, np.nan, np.nan, np.nan, 1.018, np.nan, 2.012, 2.057, 2.020, np.nan, 1.100, 1.423]
+            ]
         )
 
         march_forecasts = np.array(
@@ -3019,8 +3063,20 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                 [0.817, 0.949, 1.319, 1.179, 1.765, 1.155, 0.878, 2.231, 1.444, 1.144, 1.008, 0.892, 1.232],
                 [1.029, 1.318, 1.595, 1.535, 2.185, 1.301, 1.040, 2.497, 1.892, 1.637, 1.294, 1.068, 1.533],
                 [1.427, 1.682, 1.892, 1.844, 2.706, 1.335, 1.043, 2.827, 2.306, 2.194, 1.584, 1.194, 1.836],
-                [1.682,np.nan,np.nan,np.nan, np.nan, 1.353,np.nan, 3.140, 2.505, 2.517,np.nan, 1.364, 2.094]
-        ]
+                [1.682, np.nan, np.nan, np.nan, np.nan, 1.353, np.nan, 3.140, 2.505, 2.517, np.nan, 1.364, 2.094]
+            ]
+        )
+
+        april_forecasts = np.array(
+            [
+                [np.nan, 0.675, 0.789, 1.024, 0.952, 1.461, 0.975, 0.296, 1.085, 0.879, 0.757, 0.800, 0.881],
+                [np.nan, 0.793, 1.186, 1.368, 1.230, 1.662, 1.240, 0.961, 1.776, 1.224, 1.094, 1.132, 1.242],
+                [np.nan, 0.932, 1.605, 1.722, 1.602, 2.108, 1.393, 1.157, 2.348, 1.616, 1.364, 1.455, 1.573],
+                [np.nan, 1.171, 2.016, 2.084, 1.933, 2.525, 1.408, 1.118, 2.735, 2.082, 1.687, 1.514, 1.843],
+                [np.nan, 1.319, 2.418, 2.355, 2.155, 2.837, 1.390, 0.997, 3.072, 2.339, 1.920, 1.640, 2.040],
+                [np.nan, 1.498, np.nan, np.nan, np.nan, np.nan, 1.417, np.nan, 3.630, 2.468, np.nan, 1.815, 2.166]
+
+            ]
         )
 
         may_forecasts = np.array(
@@ -3030,9 +3086,21 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                 [1.668, 2.272, 2.313, 2.139, 2.669, 1.716, 1.341, 3.035, 2.489, 2.570, 2.086, 2.308, 2.217],
                 [2.037, 2.884, 2.612, 2.430, 2.865, 1.719, 1.177, 3.548, 2.756, 3.016, 2.363, 2.415, 2.485],
                 [2.323, 3.647, 2.809, 2.444, 3.008, 1.767, 1.212, 4.135, 2.830, 3.199, 2.447, 2.730, 2.713],
-                [2.527,np.nan,np.nan,np.nan, np.nan, 1.961,np.nan, 4.637, 2.869, 3.365,np.nan, 2.887, 3.041]
+                [2.527, np.nan, np.nan, np.nan, np.nan, 1.961, np.nan, 4.637, 2.869, 3.365, np.nan, 2.887, 3.041]
 
-        ]
+            ]
+        )
+
+        june_forecasts = np.array(
+            [
+                [1.554, 1.766, 2.172, 1.824, 2.279, 1.821, 1.498, 1.991, 2.002, 1.974, 1.753, 1.850, 1.874],
+                [1.931, 2.217, 2.757, 2.313, 2.952, 2.069, 1.475, 2.595, 2.581, 2.698, 2.210, 2.496, 2.358],
+                [2.238, 2.776, 3.106, 2.633, 3.329, 2.127, 1.314, 3.459, 2.866, 3.160, 2.531, 2.791, 2.694],
+                [2.438, 3.372, 3.324, 2.750, 3.527, 2.259, 1.383, 4.157, 2.945, 3.370, 2.674, 3.120, 2.943],
+                [2.739, 3.985, 3.548, 2.674, 3.589, 2.519, 1.606, 4.559, 2.997, 3.529, 2.781, 3.340, 3.156],
+                [2.786, np.nan, np.nan, np.nan, np.nan, 2.694, np.nan, 4.344, 2.859, 3.611, np.nan, 3.001, 3.216]
+
+            ]
         )
 
         july_forecasts = np.array(
@@ -3042,21 +3110,71 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                 [3.752, 3.910, 3.550, 2.905, 3.570, 2.748, 2.332, 4.578, 3.056, 3.612, 2.956, 3.408, 3.365],
                 [3.849, 4.613, 3.696, 2.954, 3.667, 3.066, 2.623, 4.964, 3.134, 3.718, 3.017, 3.554, 3.571],
                 [3.713, 5.087, 3.800, 2.802, 3.619, 3.247, 2.819, 4.876, 3.048, 3.775, 2.898, 3.144, 3.569],
-                [3.489,np.nan,np.nan,np.nan, np.nan, 3.146,np.nan, 4.294, 2.723, 3.725,np.nan, 2.433, 3.302]
-        ]
+                [3.489, np.nan, np.nan, np.nan, np.nan, 3.146, np.nan, 4.294, 2.723, 3.725, np.nan, 2.433, 3.302]
+            ]
+        )
+
+        august_forecasts = np.array(
+            [
+                [3.497, 3.068, 3.346, 3.024, 3.385, 3.057, 2.872, 3.491, 3.134, 3.270, 3.130, 2.801, 3.173],
+                [3.903, 3.679, 3.717, 3.160, 3.598, 3.293, 3.030, 4.705, 3.273, 3.676, 3.376, 3.452, 3.572],
+                [4.056, 4.339, 3.909, 3.235, 3.651, 3.631, 3.337, 5.180, 3.328, 3.860, 3.538, 3.609, 3.806],
+                [3.960, 4.817, 4.020, 3.126, 3.626, 3.737, 3.554, 4.977, 3.235, 3.931, 3.437, 3.199, 3.802],
+                [3.735, 4.956, 3.979, 2.900, 3.312, 3.523, 3.368, 4.619, 2.915, 3.865, 3.107, 2.481, 3.563],
+                [3.636, np.nan, np.nan, np.nan, np.nan, 3.091, np.nan, 3.754, 2.345, 3.590, np.nan, 1.909, 3.054]
+
+            ]
+        )
+
+        september_forecasts = np.array(
+            [
+                [3.601, 3.431, 3.564, 3.192, 3.840, 3.461, 3.558, 4.023, 3.256, 3.279, 3.540, 2.813, 3.463],
+                [3.905, 3.962, 3.836, 3.365, 4.087, 3.829, 3.807, 4.587, 3.391, 3.635, 3.819, 3.315, 3.795],
+                [3.958, 4.354, 3.961, 3.324, 4.020, 3.911, 4.055, 4.811, 3.365, 3.724, 3.730, 2.943, 3.846],
+                [3.781, 4.495, 3.877, 3.177, 3.582, 3.657, 3.996, 4.429, 3.075, 3.705, 3.351, 2.363, 3.624],
+                [3.711, 4.222, 3.666, 2.708, 3.011, 3.190, 3.834, 3.966, 2.503, 3.533, 2.531, 1.899, 3.231],
+                [3.505, np.nan, np.nan, np.nan, np.nan, 2.592, np.nan, 3.171, 1.958, 3.065, np.nan, 1.371, 2.610]
+
+            ]
+        )
+
+        october_forecasts = np.array(
+            [
+                [np.nan, 3.694, 3.752, 3.455, 3.930, 3.782, 3.866, 3.974, 3.422, 3.565, 3.868, 2.712, 3.638],
+                [np.nan, 3.973, 3.970, 3.498, 3.976, 3.905, 4.186, 4.398, 3.504, 3.763, 3.950, 2.751, 3.807],
+                [np.nan, 4.076, 3.955, 3.347, 3.773, 3.694, 4.258, 4.395, 3.333, 3.794, 3.660, 2.242, 3.684],
+                [np.nan, 3.817, 3.727, 2.850, 3.187, 3.256, 4.113, 4.156, 2.729, 3.640, 2.930, 1.904, 3.301],
+                [np.nan, 3.373, 3.413, 2.222, 2.574, 2.720, 3.805, 3.533, 2.178, 3.163, 1.985, 1.396, 2.760],
+                [np.nan, np.nan, np.nan, np.nan, np.nan, 2.249, np.nan, 3.228, 1.790, 2.786, np.nan, 0.933, 2.197]
+
+            ]
         )
 
         for i in range(13):
             flwd = 2
             falf = 0.5
+            omul = 0.25
             if i == 12:
                 flwd = 6
                 falf = 1
-            plt.plot(np.arange(10, 16), all_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
-            # plt.plot(np.arange(2, 8), january_forecasts[:, i], color='royalblue', linewidth=flwd, alpha=falf*0.25)
-            # plt.plot(np.arange(4, 10), march_forecasts[:, i], color='royalblue', linewidth=flwd, alpha=falf*0.5)
-            # plt.plot(np.arange(6, 12), may_forecasts[:, i], color='royalblue', linewidth=flwd, alpha=falf*0.625)
-            # plt.plot(np.arange(8, 14), july_forecasts[:, i], color='royalblue', linewidth=flwd, alpha=falf*0.75)
+                omul = 1
+            if all_datasets[0].metadata['variable'] == "nino34":
+                # plt.plot(np.arange(2, 8), january_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(3, 9), february_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(4, 10), march_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(5, 11), april_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(6, 12), may_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(7, 13), june_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(8, 14), july_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(9, 15), august_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                plt.plot(np.arange(10, 16), september_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(11, 17), october_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+            if all_datasets[0].metadata['variable'] == "nino12":
+                plt.plot(np.arange(10, 16), onetwo_forecast[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+            if all_datasets[0].metadata['variable'] == "nino3":
+                plt.plot(np.arange(10, 16), three_forecast[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+            if all_datasets[0].metadata['variable'] == "nino4":
+                plt.plot(np.arange(10, 16), four_forecast[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
 
         plt.text(14, 4.610, "Forecasts\n2026/27", color='#23abd1', fontsize=30, ha='left', va='center')
         plt.text(21, 3.10, f"Observed\n{first_year}-2025", color='lightgrey', fontsize=30, ha='center', va='center')
@@ -3068,19 +3186,24 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
         # plt.plot([10, 11, 12], [3.5, 3.8, 3.9], color='royalblue', linewidth=4)
 
     plt.gca().set_xlabel('Month')
-    if all_datasets[0].metadata['variable'] not in ["oni", "roni", "nino34"]:
+    if all_datasets[0].metadata['variable'] not in ["oni", "roni", "nino34", "nino3", "nino4", "nino12"]:
         plt.gca().set_ylabel(f"{FANCY_UNITS['degC']} difference from 1981-2010")
 
     if all_datasets[0].metadata['variable'] in ["oni", "roni"]:
         plt.gca().set_ylim(-2.5, 3.0)
-    elif all_datasets[0].metadata['variable'] in ["nino34"]:
+    elif all_datasets[0].metadata['variable'] in ["nino12"]:
+        plt.gca().set_ylim(-2.5, 7.1)
+    elif all_datasets[0].metadata['variable'] in ["nino34", "nino3", "nino4"]:
         plt.gca().set_ylim(-2.5, 5.1)
     elif all_datasets[0].metadata['variable'] in ["sst"]:
         plt.gca().set_ylim(-0.2, 0.9)
     else:
         plt.gca().set_ylim(-1.5, 1.4)
 
-    plt.yticks([-2, -1, 0, 1, 2, 3, 4, 5], ["-2", "-1", "0", "1", "2", "3", "4", "°C 5"])
+    if all_datasets[0].metadata['variable'] in ["nino12"]:
+        plt.yticks([-2, -1, 0, 1, 2, 3, 4, 5, 6, 7], ["-2", "-1", "0", "1", "2", "3", "4", "5", "6", "°C 7"])
+    else:
+        plt.yticks([-2, -1, 0, 1, 2, 3, 4, 5], ["-2", "-1", "0", "1", "2", "3", "4", "°C 5"])
 
     plt.xticks(np.arange(1, 25, 1),
                [
@@ -3089,15 +3212,19 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                ]
                )
 
-    plt.title('Sea-surface temperature anomalies in key El Niño region\nforecast to be warmest on record', fontsize=40, y=1.09,
+    plt.title('Sea-surface temperature anomalies in key El Niño region\nforecast to be warmest on record', fontsize=40,
+              y=1.09,
               loc='left')
-    plt.text(0, 5.43, "Temperature difference from 1993-2009 average", fontsize=22, ha='left', color='dimgrey')
+    if all_datasets[0].metadata['variable'] in ["nino12"]:
+        plt.text(0, 7.43, "Temperature difference from 1993-2009 average", fontsize=22, ha='left', color='dimgrey')
+    else:
+        plt.text(0, 5.43, "Temperature difference from 1993-2009 average", fontsize=22, ha='left', color='dimgrey')
 
     import matplotlib.patheffects as PathEffects
 
     pew = PathEffects.withStroke(linewidth=1.5, foreground="w")
     peb = PathEffects.withStroke(linewidth=1.5, foreground="b")
-    if all_datasets[0].metadata['variable'] not in ["oni", "roni", "sst", "nino34"]:
+    if all_datasets[0].metadata['variable'] not in ["oni", "roni", "sst", "nino34", "nino3", "nino4", "nino12"]:
         plt.gcf().text(0.52, 0.31, '1850-1969', color=colours[0], fontsize=30, ha='center', path_effects=[peb])
         plt.gcf().text(0.52, 0.40, '1970s', color=colours[1], fontsize=30, ha='center', path_effects=[peb])
         plt.gcf().text(0.52, 0.46, '1980s', color=colours[2], fontsize=30, ha='center', path_effects=[peb])

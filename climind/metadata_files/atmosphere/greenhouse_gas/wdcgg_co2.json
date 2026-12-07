@@ -14,7 +14,7 @@
   "notes": "",
   "datasets": [
     {
-      "url": ["https://gaw.kishou.go.jp/static/publications/global_mean_mole_fractions/2025/co2_monthly_20251016.csv"],
+      "url": ["https://gaw.kishou.go.jp/static/publications/global_mean_mole_fractions/2026/co2_monthly_20261027.csv"],
       "filename": ["co2_monthly.csv"],
 	  "type": "timeseries",
       "long_name": "Atmospheric concentration of carbon dioxide",
@@ -29,7 +29,7 @@
 	  "fetcher": "fetcher_no_url"
     },
     {
-      "url": ["https://gaw.kishou.go.jp/static/publications/global_mean_mole_fractions/2025/co2_annual_20251016.csv"],
+      "url": ["https://gaw.kishou.go.jp/static/publications/global_mean_mole_fractions/2026/co2_annual_20261027.csv"],
       "filename": ["co2_annual.csv"],
 	  "type": "timeseries",
       "long_name": "Atmospheric concentration of carbon dioxide",

@@ -10,7 +10,7 @@ def main():
     filename = projdir / "Data" / "GISTEMP" / "gistemp1200_GHCNv4_ERSSTv5.nc.gz"
     lat_min = 30
     lat_max = 70
-    month = 7
+    month = 6
 
     month_names = [
         "January", "February", "March",

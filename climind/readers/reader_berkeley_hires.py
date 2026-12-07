@@ -35,7 +35,7 @@ def read_monthly_ts(filename: List[Path], metadata: CombinedMetadata) -> ts.Time
     uncertainties = []
 
     with open(filename[0], 'r') as f:
-        for _ in range(95):
+        for _ in range(96):
             f.readline()
 
         for line in f:

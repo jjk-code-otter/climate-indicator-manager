@@ -93,7 +93,7 @@
         },
         {
           "link_to": "short_term_climate_drivers", "title":"Short-term Climate Drivers",
-          "selecting": {"type": "timeseries", "variable": "nino34", "time_resolution": "monthly", "name": "Nino34"},
+          "selecting": {"type": "timeseries", "variable": "nino34", "time_resolution": "monthly", "name": "GSCU Nino34"},
           "processing": [
             {"method": "rebaseline", "args": [1991, 2020]},
             {"method": "select_year_range", "args": [1950, 2026]}
@@ -219,7 +219,7 @@
         },
         {
           "link_to":  null, "title": "Sea-surface temperature",
-          "selecting": {"type": "timeseries", "variable": "sst6060", "time_resolution": "monthly", "name": ["HadSST4_6060", "ERSST v61 6060", "DCENT_SST_I 6060", "ESA CCI v3 6060", "ERA5 SST 6060", "CMST v3 6060", "JRA-3Q_SST"]},
+          "selecting": {"type": "timeseries", "variable": "sst6060", "time_resolution": "monthly", "name": ["HadSST4_6060", "ERSST v61 6060", "DCENT_SST_I 6060", "ESA CCI v3 6060", "ERA5 SST 6060", "CMST v3 6060", "JRA-3Q_SST", "CMA_SST6060"]},
           "processing":  [{"method": "rebaseline", "args": [1991, 2020]},
                           {"method": "make_annual", "args": []},
                           {"method": "select_year_range", "args": [1850, 2026]}],
@@ -509,7 +509,7 @@
         {
           "link_to": null,
           "title": "Nino 3.4",
-          "selecting": {"type":  "timeseries", "variable": "nino34", "time_resolution": "monthly", "name": "Nino34"},
+          "selecting": {"type":  "timeseries", "variable": "nino34", "time_resolution": "monthly", "name": "GSCU Nino34"},
           "processing": [
             {"method": "rebaseline", "args": [1991, 2020]},
             {"method": "select_year_range", "args": [1950, 2026]}

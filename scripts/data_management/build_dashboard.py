@@ -42,15 +42,16 @@ if __name__ == "__main__":
     hub = False
     interactive = False
 
-    minimal = False
     dash2026 = False
+    monthly = True
+
+    minimal = False
     dash2025 = False
     dash2024 = False
     dash2023 = False
     dash2022 = False
 
     decadal = False
-    monthly = True
     ocean = False
     cryosphere = False
 

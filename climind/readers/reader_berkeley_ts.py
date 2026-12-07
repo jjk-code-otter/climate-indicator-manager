@@ -79,7 +79,7 @@ def read_monthly_ts(filename: List[Path], metadata: CombinedMetadata) -> ts.Time
 
     with open(filename[0], 'r') as f:
         if metadata['name'] == 'Berkeley Earth Hires LSAT':
-            for _ in range(51):
+            for _ in range(54):
                 f.readline()
         else:
             for _ in range(35):

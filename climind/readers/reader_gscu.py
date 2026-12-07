@@ -31,13 +31,21 @@ def read_monthly_ts(filename: List[Path], metadata: CombinedMetadata) -> ts.Time
     months = []
     anomalies = []
 
+    anom_col = 9
+    if metadata['variable'] == 'nino12':
+        anom_col = 3
+    elif metadata['variable'] == 'nino3':
+        anom_col = 5
+    elif metadata['variable'] == 'nino4':
+        anom_col = 7
+
     with open(filename[0], 'r') as f:
         f.readline()
         for line in f:
             columns = line.split()
             year = int(float(columns[0]))
             month = int(float(columns[1]))
-            anom = float(columns[9])
+            anom = float(columns[anom_col])
             years.append(year)
             months.append(month)
             anomalies.append(anom)

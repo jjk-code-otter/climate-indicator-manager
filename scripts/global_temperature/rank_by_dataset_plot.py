@@ -46,13 +46,13 @@ if __name__ == "__main__":
             'ERA5', 'Berkeley Earth Hires', 'JRA-3Q',
             'DCENT_I', 'CMA_GMST', 'CMST v3'
         ]
-        #'name': [
+        # 'name': [
         #    'tempNOAA', 'tempGISTEMP', 'tempERA5',
         #    'tempJRA3Q', 'tempBerkeley', 'tempHadCRUT5',
         #    'tempDCENT', 'tempCMST',
         #    'CMA_GMST',
-            #            'COBE-STEMP3', 'Kadow', 'GloSAT', 'Calvert 2024'
-        #],
+        #            'COBE-STEMP3', 'Kadow', 'GloSAT', 'Calvert 2024'
+        # ],
     })
 
     all_datasets = ts_archive.read_datasets(data_dir)
@@ -62,3 +62,28 @@ if __name__ == "__main__":
 
     pt.rank_by_dataset(figure_dir, all_datasets, 'rank_by_dataset.png', '', overlay=True, n_months=40)
     pt.rank_by_dataset(figure_dir, all_datasets, 'rank_by_dataset_long.png', '', overlay=False, n_months=252)
+
+    sst_archive = archive.select({
+        'variable': 'sst6060',
+        'type': 'timeseries',
+        'time_resolution': 'monthly',
+        'name': [
+            "HadSST4_6060", "ERSST v61 6060", "DCENT_SST_I 6060",
+            "ESA CCI v3 6060", "ERA5 SST 6060", "CMST v3 6060",
+            "JRA-3Q_SST"
+        ]
+        # 'name': [
+        #    'tempNOAA', 'tempGISTEMP', 'tempERA5',
+        #    'tempJRA3Q', 'tempBerkeley', 'tempHadCRUT5',
+        #    'tempDCENT', 'tempCMST',
+        #    'CMA_GMST',
+        #            'COBE-STEMP3', 'Kadow', 'GloSAT', 'Calvert 2024'
+        # ],
+    })
+
+    all_datasets = sst_archive.read_datasets(data_dir)
+
+    for ds in all_datasets:
+        ds.select_year_range(1982, 2026)
+
+    pt.rank_by_dataset(figure_dir, all_datasets, 'rank_by_dataset_sst.png', '', overlay=True, n_months=40)

@@ -135,12 +135,12 @@ if __name__ == "__main__":
                         hspace=0.3)
 
     axs[0].set_xlim(1980, 2027)
-    axs[0].set_ylim(0.1, 1.8)
+    axs[0].set_ylim(0.1, 2.3)
     axs[0].set_title(f'Global mean temperature ({gmst.metadata["display_name"]})', loc='left', fontsize=24)
     axs[0].set_ylabel('Anomaly')
 
     axs[1].set_xlim(1980, 2027)
-    axs[1].set_ylim(-0.5, 0.5)
+    axs[1].set_ylim(-0.75, 0.75)
     axs[1].set_title('Detrended', loc='left', fontsize=24)
     axs[1].set_ylabel('Anomaly')
 
