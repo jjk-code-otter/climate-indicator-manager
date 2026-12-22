@@ -92,7 +92,10 @@ if __name__ == "__main__":
 
     # Indices
     ts_archive = archive.select(
-        {'type': 'timeseries', 'variable': ['aao', 'ao', 'nao', 'pdo', 'oni', 'iod', 'nino34', 'soi', 'roni']}
+        {'type': 'timeseries', 'variable': ['aao', 'ao', 'nao', 'pdo', 'oni', 'iod',
+                                            'rnino4', 'rnino3', 'rnino34', 'rnino12',
+                                            'nino4', 'nino3', 'nino34', 'nino12',
+                                            'soi', 'roni']}
     )
     ts_archive.download(data_dir)
 

@@ -42,8 +42,8 @@ if __name__ == "__main__":
     hub = False
     interactive = False
 
-    dash2026 = False
-    monthly = True
+    dash2026 = True
+    monthly = False
 
     minimal = False
     dash2025 = False

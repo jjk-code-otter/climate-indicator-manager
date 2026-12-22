@@ -208,6 +208,10 @@ def add_data_sets(axis, all_datasets: List[Union[TimeSeriesAnnual, TimeSeriesMon
     List[int]
         List of the zorder of the plotted data sets
     """
+    alphal = 1.0
+    if len(all_datasets) > 1:
+        alphal = 0.66
+
     zords = []
     for i, ds in enumerate(all_datasets):
         col = ds.metadata['colour']
@@ -234,9 +238,9 @@ def add_data_sets(axis, all_datasets: List[Union[TimeSeriesAnnual, TimeSeriesMon
         linewidth = 3
         label = f"{ds.metadata['display_name']} ({date_range})"
         if len(x_values) > 180:
-            linewidth = 1
+            linewidth = 1.5
         if wmo:
-            linewidth = 3
+            linewidth = 1
             if isinstance(ds, TimeSeriesMonthly):
                 lyear, lmonth = get_last_month(ds.metadata['last_month'])
                 label = f"{ds.metadata['display_name']} ({date_range}.{lmonth:02d})"
@@ -248,30 +252,31 @@ def add_data_sets(axis, all_datasets: List[Union[TimeSeriesAnnual, TimeSeriesMon
 
         if wmo and (ds.metadata['variable'] in ['tas', 'sst6060', 'lsat']):
             lyear, lmonth = get_last_month(ds.metadata['last_month'])
-            label = f"{ds.metadata['display_name']} ({date_range}.{lmonth:02d})"
+            label = f"{ds.metadata['display_name']}" # ({date_range}.{lmonth:02d})"
 
         if wmo and (ds.metadata['variable'] in ['sealevel']):
             label = f"{ds.metadata['display_name']} ({date_range})"
 
         if marker:
-            axis.plot(x_values, ds.df['data'], label=label, color=col, zorder=zord, linewidth=linewidth, marker='o')
+            axis.plot(x_values, ds.df['data'], label=label, color=col, zorder=zord, linewidth=linewidth, marker='o',
+                      alpha=alphal)
         elif dot_year is not None:
             selection = x_values < dot_year
             selection2 = x_values >= dot_year
             axis.plot(x_values[selection], ds.df['data'][selection], label=label, color=col, zorder=zord,
-                      linewidth=linewidth)
+                      linewidth=linewidth, alpha=alphal)
             axis.plot(x_values[selection2], ds.df['data'][selection2], label=None, color=col, zorder=zord,
-                      linewidth=linewidth, marker='o')
+                      linewidth=linewidth, marker='o', alpha=alphal)
         elif subrange is not None:
-            axis.plot(x_values, ds.df['data'], label=None, color=None, zorder=zord, linewidth=None, alpha=0.0)
+            axis.plot(x_values, ds.df['data'], label=None, color=None, zorder=zord, linewidth=None, alpha=alphal)
             selection = ((x_values >= subrange[0]) & (x_values <= subrange[1]))
             if np.count_nonzero(selection) > 0:
                 axis.plot(x_values[selection], ds.df['data'][selection], label=label, color=col, zorder=zord,
-                          linewidth=linewidth)
+                          linewidth=linewidth, alpha=alphal)
             else:
                 zords = zords[:-1]
         else:
-            axis.plot(x_values, ds.df['data'], label=label, color=col, zorder=zord, linewidth=linewidth)
+            axis.plot(x_values, ds.df['data'], label=label, color=col, zorder=zord, linewidth=linewidth, alpha=alphal)
 
         if 'uncertainty' in ds.df.columns and uncertainty:
             if dot_year is not None:
@@ -281,7 +286,7 @@ def add_data_sets(axis, all_datasets: List[Union[TimeSeriesAnnual, TimeSeriesMon
                     x_values[selection],
                     ds.df['data'][selection] + ds.df['uncertainty'][selection],
                     ds.df['data'][selection] - ds.df['uncertainty'][selection],
-                    color=col, alpha=0.3
+                    color=col, alpha=0.25, linewidth=0.0
                 )
                 plt.plot(
                     [
@@ -298,7 +303,7 @@ def add_data_sets(axis, all_datasets: List[Union[TimeSeriesAnnual, TimeSeriesMon
                     x_values,
                     ds.df['data'] + ds.df['uncertainty'],
                     ds.df['data'] - ds.df['uncertainty'],
-                    color=col, alpha=0.3
+                    color=col, alpha=0.25, linewidth=0.0
                 )
 
     return zords
@@ -392,7 +397,10 @@ def set_yaxis(axis, dataset: Union[TimeSeriesAnnual, TimeSeriesMonthly, TimeSeri
     if dataset.metadata['variable'] == 'ph':
         ylo, yhi, yticks = set_lo_hi_ticks(ylims, 0.01)
 
-    if dataset.metadata['variable'] in ['co2', 'sealevel', 'mhw', 'mcs']:
+    if dataset.metadata['variable'] in ['co2']:
+        ylo, yhi, yticks = set_lo_hi_ticks(ylims, 20.)
+
+    if dataset.metadata['variable'] in ['sealevel', 'mhw', 'mcs']:
         ylo, yhi, yticks = set_lo_hi_ticks(ylims, 10.)
 
     if dataset.metadata['variable'] in ['greenland', 'antarctica']:
@@ -478,15 +486,15 @@ def after_plot(zords: List[int], all_datasets: List[Union[TimeSeriesAnnual, Time
             ncol = 2
         leg = plt.legend([handles[idx] for idx in order], [labels[idx] for idx in order],
                          frameon=False, prop={'size': 20}, labelcolor='linecolor',
-                         handlelength=0, handletextpad=0.3, loc=loc, bbox_to_anchor=bbox_to_anchor,
-                         ncol=ncol)
+                         handlelength=0, handletextpad=0.0, loc=loc, bbox_to_anchor=bbox_to_anchor,
+                         ncol=ncol, title='Datasets', title_fontsize=20, alignment='left')
         for line in leg.get_lines():
             line.set_linewidth(3.0)
         for item in leg.legend_handles:
             item.set_visible(False)
 
     ylim = plt.gca().get_ylim()
-    yloc = ylim[1] + 0.005 * (ylim[1] - ylim[0])
+    yloc = ylim[1] + 0.015 * (ylim[1] - ylim[0])
 
     # Add second y axis (sort of) to Gt graphs
     if ds.metadata['units'] == 'Gt':
@@ -521,8 +529,9 @@ def after_plot(zords: List[int], all_datasets: List[Union[TimeSeriesAnnual, Time
     if len(full_title) > 53:
         full_title = f'{title}'
 
-    plt.text(plt.gca().get_xlim()[0], yloc, subtitle, fontdict={'fontsize': 30})
-    plt.gca().set_title(full_title, pad=35, fontdict={'fontsize': 40}, loc='left')
+    plt.text(plt.gca().get_xlim()[0], yloc, subtitle, fontdict={'fontsize': 25})
+    plt.gca().set_title(full_title, pad=37, fontdict={'font': 'Franklin Gothic Medium', 'fontsize': 40}, loc='left',
+                        color='black')
 
 
 # time series
@@ -863,19 +872,48 @@ def wmo_plot(out_dir: Path, all_datasets: List[Union[TimeSeriesAnnual, TimeSerie
     else:
         zords = add_data_sets(plt.gca(), all_datasets, wmo=True, dot_year=dot_year)
 
+    if all_datasets[0].metadata['variable'] == 'co2':
+        plt.plot([1984, 2025], [278.3, 278.3], linestyle='--', color='darkgrey')
+        plt.text(2025, 276, "Pre-industrial baseline", fontsize=23,
+                 horizontalalignment='right', verticalalignment='top')
+        plt.gca().set_ylim([259,440])
+
     ds = all_datasets[-1]
 
-    sns.despine(right=True, top=True, left=True)
+    sns.despine(right=True, top=True, left=True, bottom=True)
 
-    add_labels(plt.gca(), ds)
+    ylabel = add_labels(plt.gca(), ds)
 
     if yrange is not None:
         plt.gca().set_ylim(yrange[0], yrange[1])
 
     _, _, yticks = set_yaxis(plt.gca(), ds)
     _, _, xticks = set_xaxis(plt.gca())
+
+    # show the first and last year in the datasets
+    first_year, last_year = get_start_and_end_year(all_datasets)
+    if abs(first_year - xticks[0]) > 0.071 * (plt.gca().get_xlim()[1] - plt.gca().get_xlim()[0]):
+        xticks = np.insert(xticks, 0, first_year)
+    else:
+        xticks[0] = first_year
+    if abs(last_year - xticks[-1]) > 0.071 * (plt.gca().get_xlim()[1] - plt.gca().get_xlim()[0]):
+        xticks = np.insert(xticks, -1, last_year)
+    else:
+        xticks[-1] = last_year
+
     plt.yticks(yticks)
     plt.xticks(xticks)
+
+    # Add the units to the top of the yaxis and remove it from the yaxis
+    plt.gca().set_ylabel("")
+    plt.text(
+        plt.gca().get_xlim()[0],
+        yticks[-1],
+        ylabel,
+        horizontalalignment='left',
+        fontsize=23,
+        verticalalignment='center'
+    )
 
     after_plot(zords, all_datasets, title, legend=True, created=False)
 
@@ -3150,6 +3188,18 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
             ]
         )
 
+        november_forecasts = np.array(
+            [
+                [np.nan, 3.751, 3.900, 3.526, 3.985, 3.791, 4.221, 4.028, 3.587, 3.609, 4.036, 2.748, 3.744],
+                [np.nan, 3.822, 3.932, 3.469, 3.950, 3.661, 4.323, 4.611, 3.538, 3.772, 3.865, 2.537, 3.771],
+                [np.nan, 3.496, 3.704, 2.869, 3.320, 3.304, 4.143, 4.528, 2.879, 3.605, 3.249, 2.169, 3.388],
+                [np.nan, 3.027, 3.276, 2.193, 2.715, 2.740, 3.748, 3.942, 2.232, 3.135, 2.235, 1.627, 2.806],
+                [np.nan, 2.678, 3.061, 1.695, 2.273, 2.255, 3.437, 3.473, 1.847, 2.724, 1.650, 1.160, 2.387],
+                [np.nan, np.nan, np.nan, np.nan, np.nan, 1.941, np.nan, 2.928, 1.637, 2.524, np.nan, 0.729, 1.952]
+            ]
+        )
+
+        plot_fcst = False
         for i in range(13):
             flwd = 2
             falf = 0.5
@@ -3158,7 +3208,7 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                 flwd = 6
                 falf = 1
                 omul = 1
-            if all_datasets[0].metadata['variable'] == "nino34":
+            if plot_fcst and all_datasets[0].metadata['variable'] == "nino34":
                 # plt.plot(np.arange(2, 8), january_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
                 # plt.plot(np.arange(3, 9), february_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
                 # plt.plot(np.arange(4, 10), march_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
@@ -3167,17 +3217,18 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                 # plt.plot(np.arange(7, 13), june_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
                 # plt.plot(np.arange(8, 14), july_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
                 # plt.plot(np.arange(9, 15), august_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
-                plt.plot(np.arange(10, 16), september_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+                # plt.plot(np.arange(10, 16), september_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
                 # plt.plot(np.arange(11, 17), october_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
-            if all_datasets[0].metadata['variable'] == "nino12":
+                plt.plot(np.arange(12, 18), november_forecasts[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
+            if plot_fcst and all_datasets[0].metadata['variable'] == "nino12":
                 plt.plot(np.arange(10, 16), onetwo_forecast[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
-            if all_datasets[0].metadata['variable'] == "nino3":
+            if plot_fcst and [0].metadata['variable'] == "nino3":
                 plt.plot(np.arange(10, 16), three_forecast[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
-            if all_datasets[0].metadata['variable'] == "nino4":
+            if plot_fcst and [0].metadata['variable'] == "nino4":
                 plt.plot(np.arange(10, 16), four_forecast[:, i], color='#23abd1', linewidth=flwd, alpha=falf)
 
-        plt.text(14, 4.610, "Forecasts\n2026/27", color='#23abd1', fontsize=30, ha='left', va='center')
-        plt.text(21, 3.10, f"Observed\n{first_year}-2025", color='lightgrey', fontsize=30, ha='center', va='center')
+        if plot_fcst: plt.text(14, 4.610, "Forecasts\n2026/27", color='#23abd1', fontsize=30, ha='left', va='center')
+    plt.text(21, 2.5, f"Observed\n{first_year}-2025", color='lightgrey', fontsize=30, ha='center', va='center')
 
         # plt.fill_between([10, 11, 12], [3.5 - 0.6, 3.8 - 0.6, 3.9 - 1.0], [3.5 + 0.6, 3.8 + 0.6, 3.9 + 1.0],
         #                  color='royalblue', alpha=0.5, edgecolor=None)
@@ -3194,14 +3245,16 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
     elif all_datasets[0].metadata['variable'] in ["nino12"]:
         plt.gca().set_ylim(-2.5, 7.1)
     elif all_datasets[0].metadata['variable'] in ["nino34", "nino3", "nino4"]:
-        plt.gca().set_ylim(-2.5, 5.1)
+        plt.gca().set_ylim(-2.5, 7.1)
     elif all_datasets[0].metadata['variable'] in ["sst"]:
         plt.gca().set_ylim(-0.2, 0.9)
     else:
         plt.gca().set_ylim(-1.5, 1.4)
 
-    if all_datasets[0].metadata['variable'] in ["nino12"]:
+    if all_datasets[0].metadata['variable'] in ["nino12", "nino3", "nino34", "nino4"]:
         plt.yticks([-2, -1, 0, 1, 2, 3, 4, 5, 6, 7], ["-2", "-1", "0", "1", "2", "3", "4", "5", "6", "°C 7"])
+    elif all_datasets[0].metadata['variable'] in ["roni"]:
+        plt.yticks([-2, -1, 0, 1, 2, 3], ["-2", "-1", "0", "1", "2", "3 °C"])
     else:
         plt.yticks([-2, -1, 0, 1, 2, 3, 4, 5], ["-2", "-1", "0", "1", "2", "3", "4", "°C 5"])
 
@@ -3212,11 +3265,20 @@ def rising_tide_forecast_plot(out_dir: Path, all_datasets: List[TimeSeriesMonthl
                ]
                )
 
-    plt.title('Sea-surface temperature anomalies in key El Niño region\nforecast to be warmest on record', fontsize=40,
-              y=1.09,
-              loc='left')
-    if all_datasets[0].metadata['variable'] in ["nino12"]:
+    if all_datasets[0].metadata['variable'] in ["roni"]:
+        plt.title('The relative Niño 3.4 index was among the\nhighest on record in 2026',
+                  fontdict={'font': 'Franklin Gothic Medium', 'fontsize': 40},
+                  color="black",
+                  y=1.16,
+                  loc='left')
+    else:
+        plt.title('Sea-surface temperature anomalies in key El Niño region\nforecast to be warmest on record in 2026', fontsize=40,
+                y=1.09,
+                loc='left')
+    if all_datasets[0].metadata['variable'] in ["nino12", "nino3", "nino34", "nino4"]:
         plt.text(0, 7.43, "Temperature difference from 1993-2009 average", fontsize=22, ha='left', color='dimgrey')
+    elif all_datasets[0].metadata['variable'] in ["roni"]:
+        plt.text(0, 3.43, "Temperature difference from 1991-2020 average", fontsize=22, ha='left', color='dimgrey')
     else:
         plt.text(0, 5.43, "Temperature difference from 1993-2009 average", fontsize=22, ha='left', color='dimgrey')
 

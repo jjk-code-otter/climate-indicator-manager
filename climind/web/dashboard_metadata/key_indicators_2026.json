@@ -11,7 +11,7 @@
           "link_to": "greenhouse_gases", "title": "Greenhouse gases",
           "selecting": {"type": "timeseries", "variable": "co2", "time_resolution": "annual", "name": "WDCGG"},
           "processing": [],
-          "plotting": {"function": "wmo_monthly_plot", "title": "Atmospheric carbon dioxide concentration"}
+          "plotting": {"function": "wmo_plot", "title": "Atmospheric carbon dioxide concentration"}
         },
         {
           "link_to": null, "title": "Earths Energy Imbalance",
@@ -52,7 +52,7 @@
             {"method": "make_annual", "args":  []},
             {"method": "select_year_range", "args":  [1993,2026]}
           ],
-          "plotting": {"function": "neat_plot", "title": "Annual global mean sea level change"}
+          "plotting": {"function": "wmo_plot", "title": "Annual global mean sea level change"}
         },
         {
           "link_to": "ocean_heat_content", "title": "Ocean surface pH",
@@ -134,19 +134,19 @@
           "link_to":  null, "title": "Carbon dioxide",
           "selecting": {"type": "timeseries", "variable": "co2", "time_resolution": "annual", "name": "WDCGG"},
           "processing": [],
-          "plotting": {"function": "wmo_monthly_plot", "title": "Atmospheric carbon dioxide concentration"}
+          "plotting": {"function": "wmo_plot", "title": "Atmospheric carbon dioxide concentration"}
         },
         {
           "link_to":  null, "title": "Methane",
           "selecting": {"type": "timeseries", "variable": "ch4", "time_resolution": "annual", "name": "WDCGG CH4"},
           "processing": [],
-          "plotting": {"function": "wmo_monthly_plot", "title": "Atmospheric methane concentration"}
+          "plotting": {"function": "wmo_plot", "title": "Atmospheric methane concentration"}
         },
         {
           "link_to":  null, "title": "Nitrous Oxide",
           "selecting": {"type": "timeseries", "variable": "n2o", "time_resolution": "annual", "name": "WDCGG N2O"},
           "processing": [],
-          "plotting": {"function": "wmo_monthly_plot", "title": "Atmospheric nitrous oxide concentration"}
+          "plotting": {"function": "wmo_plot", "title": "Atmospheric nitrous oxide concentration"}
         },
         {
           "link_to":  null, "title": "Carbon dioxide growth rate",
@@ -346,7 +346,7 @@
             {"method": "make_annual", "args":  []},
             {"method": "select_year_range", "args":  [1993,2026]}
           ],
-          "plotting": {"function": "neat_plot", "title": "Annual global mean sea level change"}
+          "plotting": {"function": "wmo_plot", "title": "Annual global mean sea level change"}
         },
         {
           "link_to":  null, "title": "Sea level",
@@ -358,7 +358,7 @@
             {"method": "rebaseline", "args": [1999, 2025]},
             {"method": "select_year_range", "args":  [1993,2026]}
           ],
-          "plotting": {"function": "neat_plot", "title": "Global mean sea level change"}
+          "plotting": {"function": "wmo_plot", "title": "Global mean sea level change"}
         },
         {
           "link_to":  null, "title": "Ocean heat content to 2000m",
@@ -508,6 +508,26 @@
       "cards": [
         {
           "link_to": null,
+          "title": "Nino 1+2",
+          "selecting": {"type":  "timeseries", "variable": "nino12", "time_resolution": "monthly", "name": "GSCU Nino12"},
+          "processing": [
+            {"method": "rebaseline", "args": [1991, 2020]},
+            {"method": "select_year_range", "args": [1950, 2026]}
+          ],
+          "plotting": {"function": "wmo_plot", "title": "Nino 1+2"}
+        },
+        {
+          "link_to": null,
+          "title": "Nino 3",
+          "selecting": {"type":  "timeseries", "variable": "nino3", "time_resolution": "monthly", "name": "GSCU Nino3"},
+          "processing": [
+            {"method": "rebaseline", "args": [1991, 2020]},
+            {"method": "select_year_range", "args": [1950, 2026]}
+          ],
+          "plotting": {"function": "wmo_plot", "title": "Nino 3"}
+        },
+        {
+          "link_to": null,
           "title": "Nino 3.4",
           "selecting": {"type":  "timeseries", "variable": "nino34", "time_resolution": "monthly", "name": "GSCU Nino34"},
           "processing": [
@@ -515,6 +535,16 @@
             {"method": "select_year_range", "args": [1950, 2026]}
           ],
           "plotting": {"function": "wmo_plot", "title": "Nino 3.4"}
+        },
+        {
+          "link_to": null,
+          "title": "Nino 4",
+          "selecting": {"type":  "timeseries", "variable": "nino4", "time_resolution": "monthly", "name": "GSCU Nino4"},
+          "processing": [
+            {"method": "rebaseline", "args": [1991, 2020]},
+            {"method": "select_year_range", "args": [1950, 2026]}
+          ],
+          "plotting": {"function": "wmo_plot", "title": "Nino 4"}
         },
         {
           "link_to": null,
