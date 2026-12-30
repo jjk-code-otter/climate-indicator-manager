@@ -26,6 +26,7 @@ objects in a :class:`.DataArchive` need not be the same variable.
 import json
 from urllib.parse import parse_qs
 import os
+import warnings
 
 from jsonschema import validate, RefResolver
 from typing import Callable, List, Union
@@ -399,19 +400,23 @@ class DataCollection:
         for key in self.datasets:
             key.download(collection_dir)
 
-    def read_datasets(self, out_dir: Union[Path, List[Path]], **kwargs) -> list:
+    def read_datasets(self, out_dir: Union[Path, List[Path]], raise_on_error: bool = True, **kwargs) -> list:
         """
         Read all the datasets described by :class:`.DataSet` objects in the :class:`DataCollection`
 
         Parameters
         ----------
-        out_dir : Path
-            Directory in which the datasets are found
+        out_dir : Path or List[Path]
+            Directory (or list of directories) in which the datasets are found
+        raise_on_error : bool, optional
+            If True (default), raise a RuntimeError when any dataset fails to read.
+            If False, emit a RuntimeWarning for failed datasets, skip them, and return
+            the datasets that were loaded successfully.
 
         Returns
         -------
         list
-            Return list of all data sets described in the :class:`DataCollection`.
+            Return list of all loaded data sets described in the :class:`DataCollection`.
         """
         if type(out_dir) is list:
             collection_dir = [x / self.global_attributes['name'] for x in out_dir]
@@ -424,7 +429,13 @@ class DataCollection:
             try:
                 read_in_dataset = dataset.read_dataset(collection_dir, **kwargs)
             except Exception as e:
-                raise RuntimeError(f"Failed to read {dataset.metadata['name']} with error message {e}")
+                if raise_on_error:
+                    raise RuntimeError(f"Failed to read {dataset.metadata['name']} with error message {e}")
+                warnings.warn(
+                    f"Failed to read {dataset.metadata['name']} with error message {e}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
             else:
                 all_datasets.append(read_in_dataset)
 
@@ -540,7 +551,7 @@ class DataArchive:
         for key in self.collections:
             self.collections[key].download(out_dir)
 
-    def read_datasets(self, out_dir: Path, **kwargs) -> list:
+    def read_datasets(self, out_dir: Path, raise_on_error: bool = True, **kwargs) -> list:
         """
         Read all the datasets in the :class:`DataArchive`.
 
@@ -548,15 +559,32 @@ class DataArchive:
         ----------
         out_dir : Path
             Path of directory containing the data
+        raise_on_error : bool, optional
+            If True (default), raise an exception when any collection or dataset fails to read.
+            If False, emit a RuntimeWarning for failed collections or datasets, skip them,
+            and return the datasets that were loaded successfully.
+
         Returns
         -------
         list
-            List of datasets specified by metadata in the archive.
+            List of loaded datasets specified by metadata in the archive.
         """
         all_datasets = []
 
         for key in self.collections:
-            these_datasets = self.collections[key].read_datasets(out_dir, **kwargs)
+            try:
+                these_datasets = self.collections[key].read_datasets(
+                    out_dir, raise_on_error=raise_on_error, **kwargs
+                )
+            except Exception as e:
+                if raise_on_error:
+                    raise
+                warnings.warn(
+                    f"Failed to read collection {key} with error message {e}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                continue
             for ds in these_datasets:
                 all_datasets.append(ds)
 
