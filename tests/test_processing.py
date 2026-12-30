@@ -313,6 +313,64 @@ def test_data_collection_read_fail(mocker):
         _ = data_collection.read_datasets(Path(''))
 
 
+def test_data_collection_read_fail_warns_and_continues(mocker):
+    """When raise_on_error=False, warn on failure and return loadable datasets"""
+    data_collection = dm.DataCollection.from_file(Path(HADCRUT5_PATH))
+    mocker.patch(
+        "climind.data_manager.processing.DataSet.read_dataset",
+        side_effect=[RuntimeError("missing file"), "loaded_second"],
+    )
+
+    with pytest.warns(RuntimeWarning, match=r"Failed to read HadCRUT5 with error message missing file"):
+        datasets = data_collection.read_datasets(Path(''), raise_on_error=False)
+
+    assert datasets == ["loaded_second"]
+
+
+def test_data_collection_read_all_fail_warns_and_returns_empty(mocker):
+    """When raise_on_error=False and all datasets fail, warn for each and return empty list"""
+    data_collection = dm.DataCollection.from_file(Path(HADCRUT5_PATH))
+    mocker.patch(
+        "climind.data_manager.processing.DataSet.read_dataset",
+        side_effect=[RuntimeError("err1"), RuntimeError("err2")],
+    )
+
+    with pytest.warns(RuntimeWarning) as record:
+        datasets = data_collection.read_datasets(Path(''), raise_on_error=False)
+
+    assert datasets == []
+    assert len(record) == 2
+    assert "Failed to read HadCRUT5 with error message err1" in str(record[0].message)
+    assert "Failed to read HadCRUT5 with error message err2" in str(record[1].message)
+
+
+def test_data_collection_read_does_not_forward_raise_on_error(mocker):
+    """raise_on_error must be consumed by read_datasets and not passed to DataSet.read_dataset"""
+    data_collection = dm.DataCollection.from_file(Path(HADCRUT5_PATH))
+    m = mocker.patch("climind.data_manager.processing.DataSet.read_dataset", return_value="test")
+
+    datasets = data_collection.read_datasets(Path(''), raise_on_error=False, custom_opt='value')
+
+    assert datasets == ["test", "test"]
+    for call in m.call_args_list:
+        assert "raise_on_error" not in call.kwargs
+        assert call.kwargs == {"custom_opt": "value"}
+
+
+def test_data_collection_read_default_raises_on_partial_fail(mocker):
+    """Default raise_on_error=True still raises RuntimeError and aborts remaining datasets"""
+    data_collection = dm.DataCollection.from_file(Path(HADCRUT5_PATH))
+    m = mocker.patch(
+        "climind.data_manager.processing.DataSet.read_dataset",
+        side_effect=[RuntimeError("missing file"), "loaded_second"],
+    )
+
+    with pytest.raises(RuntimeError, match=r"Failed to read HadCRUT5 with error message missing file"):
+        _ = data_collection.read_datasets(Path(''))
+
+    assert m.call_count == 1
+
+
 def test_rebuild_metadata():
     dc = dm.DataCollection.from_file(Path(HADCRUT5_PATH))
     metadata = dc._rebuild_metadata()
@@ -431,6 +489,65 @@ def test_archive_read(mocker):
     assert len(datasets) == 2
     assert datasets[0] == 'test'
     assert datasets[1] == 'test'
+
+
+def test_archive_read_fail_warns_and_continues(mocker):
+    """When raise_on_error=False, a failing dataset warns and other collections still load"""
+    metadata_dir = Path('test_data')
+    da = dm.DataArchive.from_directory(metadata_dir)
+
+    def _side_effect(self, out_dir, **kwargs):
+        assert "raise_on_error" not in kwargs
+        if self.metadata['name'] == 'HadCRUT5':
+            raise RuntimeError("missing hadcrut5")
+        return f"loaded_{self.metadata['name']}"
+
+    mocker.patch("climind.data_manager.processing.DataSet.read_dataset", new=_side_effect)
+
+    with pytest.warns(RuntimeWarning, match=r"Failed to read HadCRUT5 with error message missing hadcrut5") as record:
+        datasets = da.read_datasets(Path(''), raise_on_error=False)
+
+    assert len(record) == 2
+    assert datasets == ["loaded_GISTEMP", "loaded_GISTEMP"]
+
+
+def test_archive_read_collection_exception_warns_and_continues(mocker):
+    """When raise_on_error=False, a collection-level exception warns and continues"""
+    metadata_dir = Path('test_data')
+    da = dm.DataArchive.from_directory(metadata_dir)
+    collection_names = list(da.collections.keys())
+
+    m = mocker.patch(
+        "climind.data_manager.processing.DataCollection.read_datasets",
+        side_effect=[RuntimeError("collection failure"), ["loaded_second"]],
+    )
+
+    with pytest.warns(
+        RuntimeWarning,
+        match=rf"Failed to read collection {collection_names[0]} with error message collection failure",
+    ):
+        datasets = da.read_datasets(Path(''), raise_on_error=False)
+
+    assert datasets == ["loaded_second"]
+    assert m.call_count == 2
+    for call in m.call_args_list:
+        assert call.kwargs.get("raise_on_error") is False
+
+
+def test_archive_read_default_raises_on_collection_exception(mocker):
+    """Default raise_on_error=True propagates collection-level exceptions"""
+    metadata_dir = Path('test_data')
+    da = dm.DataArchive.from_directory(metadata_dir)
+
+    m = mocker.patch(
+        "climind.data_manager.processing.DataCollection.read_datasets",
+        side_effect=[RuntimeError("collection failure"), ["loaded_second"]],
+    )
+
+    with pytest.raises(RuntimeError, match="collection failure"):
+        _ = da.read_datasets(Path(''))
+
+    assert m.call_count == 1
 
 
 def test_archive_to_string(mocker):
